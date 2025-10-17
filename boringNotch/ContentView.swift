@@ -22,6 +22,8 @@ struct ContentView: View {
     @ObservedObject var musicManager = MusicManager.shared
     @ObservedObject var batteryModel = BatteryStatusViewModel.shared
 
+    @StateObject var timerDisplayManager = TimerDisplayManager()
+
     @State private var hoverTask: Task<Void, Never>?
     @State private var isHovering: Bool = false
 
@@ -157,8 +159,8 @@ struct ContentView: View {
             color: ((vm.notchState == .open || isHovering) && Defaults[.enableShadow])
                 ? .black.opacity(0.2) : .clear, radius: Defaults[.cornerRadiusScaling] ? 6 : 4
         )
-        .background(dragDetector)
         .environmentObject(vm)
+        .environmentObject(timerDisplayManager)
     }
 
     @ViewBuilder
@@ -206,6 +208,8 @@ struct ContentView: View {
                       } else if coordinator.sneakPeek.show && Defaults[.inlineHUD] && (coordinator.sneakPeek.type != .music) && (coordinator.sneakPeek.type != .battery) {
                           InlineHUD(type: $coordinator.sneakPeek.type, value: $coordinator.sneakPeek.value, icon: $coordinator.sneakPeek.icon, hoverAnimation: $isHovering, gestureProgress: $gestureProgress)
                               .transition(.opacity)
+                      } else if !coordinator.expandingView.show && vm.notchState == .closed && (timerDisplayManager.isCountdownRunning || timerDisplayManager.isStopwatchRunning) && !vm.hideOnClosed {
+                          TimerCountdownView(timerManager: timerDisplayManager, vm: vm)
                       } else if (!coordinator.expandingView.show || coordinator.expandingView.type == .music) && vm.notchState == .closed && (musicManager.isPlaying || !musicManager.isPlayerIdle) && coordinator.musicLiveActivityEnabled && !vm.hideOnClosed {
                           MusicLiveActivity()
                       } else if !coordinator.expandingView.show && vm.notchState == .closed && (!musicManager.isPlaying && musicManager.isPlayerIdle) && Defaults[.showNotHumanFace] && !vm.hideOnClosed  {
@@ -257,6 +261,8 @@ struct ContentView: View {
                         NotchHomeView(albumArtNamespace: albumArtNamespace)
                     case .shelf:
                         NotchShelfView()
+                    case .clock:
+                        NotchClockView()
                     }
                 }
             }
