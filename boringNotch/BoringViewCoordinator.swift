@@ -77,13 +77,13 @@ class BoringViewCoordinator: ObservableObject {
             }
         }
     }
-    
+
     @AppStorage("hudReplacement") var hudReplacement: Bool = true {
         didSet {
             notifier.postNotification(name: notifier.toggleHudReplacementNotification.name, userInfo: nil)
         }
     }
-    
+
     @AppStorage("preferred_screen_name") var preferredScreen = NSScreen.main?.localizedName ?? "Unknown" {
         didSet {
             selectedScreen = preferredScreen
@@ -101,24 +101,24 @@ class BoringViewCoordinator: ObservableObject {
     }
 
     func setupWorkersNotificationObservers() {
-            notifier.setupObserver(notification: notifier.micStatusNotification, handler: initialMicStatus)
-            notifier.setupObserver(notification: notifier.sneakPeakNotification, handler: sneakPeekEvent)
-        }
-    
+        notifier.setupObserver(notification: notifier.micStatusNotification, handler: initialMicStatus)
+        notifier.setupObserver(notification: notifier.sneakPeakNotification, handler: sneakPeekEvent)
+    }
+
     @objc func sneakPeekEvent(_ notification: Notification) {
         let decoder = JSONDecoder()
         if let decodedData = try? decoder.decode(
-            SharedSneakPeek.self, from: notification.userInfo?.first?.value as! Data)
-        {
+            SharedSneakPeek.self, from: notification.userInfo?.first?.value as! Data
+        ) {
             let contentType =
                 decodedData.type == "brightness"
-                ? SneakContentType.brightness
-                : decodedData.type == "volume"
+                    ? SneakContentType.brightness
+                    : decodedData.type == "volume"
                     ? SneakContentType.volume
                     : decodedData.type == "backlight"
-                        ? SneakContentType.backlight
-                        : decodedData.type == "mic"
-                            ? SneakContentType.mic : SneakContentType.brightness
+                    ? SneakContentType.backlight
+                    : decodedData.type == "mic"
+                    ? SneakContentType.mic : SneakContentType.brightness
 
             let formatter = NumberFormatter()
             formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -226,11 +226,11 @@ class BoringViewCoordinator: ObservableObject {
     @objc func initialMicStatus(_ notification: Notification) {
         currentMicStatus = notification.userInfo?.first?.value as! Bool
     }
-    
+
     func toggleMic() {
         notifier.postNotification(name: notifier.toggleMicNotification.name, userInfo: nil)
     }
-    
+
     func showEmpty() {
         currentView = .home
     }

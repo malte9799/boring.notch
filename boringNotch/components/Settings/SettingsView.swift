@@ -102,7 +102,8 @@ struct SettingsView: View {
                         About(
                             updaterController: SPUStandardUpdaterController(
                                 startingUpdater: false, updaterDelegate: nil,
-                                userDriverDelegate: nil))
+                                userDriverDelegate: nil
+                            ))
                     }
                 default:
                     GeneralSettings()
@@ -113,9 +114,9 @@ struct SettingsView: View {
         .navigationSplitViewStyle(.balanced)
         .toolbar(removing: .sidebarToggle)
         .toolbar {
-            Button("") {}  // Empty label, does nothing
+            Button("") {} // Empty label, does nothing
                 .controlSize(.extraLarge)
-                .opacity(0)  // Invisible, but reserves space for a consistent look between tabs
+                .opacity(0) // Invisible, but reserves space for a consistent look between tabs
                 .disabled(true)
         }
         .environmentObject(extensionManager)
@@ -155,7 +156,8 @@ struct GeneralSettings: View {
                 }
                 .onChange(of: showOnAllDisplays) {
                     NotificationCenter.default.post(
-                        name: Notification.Name.showOnAllDisplaysChanged, object: nil)
+                        name: Notification.Name.showOnAllDisplaysChanged, object: nil
+                    )
                 }
                 Picker("Show on a specific display", selection: $coordinator.preferredScreen) {
                     ForEach(screens, id: \.self) { screen in
@@ -163,17 +165,18 @@ struct GeneralSettings: View {
                     }
                 }
                 .onChange(of: NSScreen.screens) {
-                    screens = NSScreen.screens.compactMap({ $0.localizedName })
+                    screens = NSScreen.screens.compactMap { $0.localizedName }
                 }
                 .disabled(showOnAllDisplays)
                 Defaults.Toggle(key: .automaticallySwitchDisplay) {
                     Text("Automatically switch displays")
                 }
-                    .onChange(of: automaticallySwitchDisplay) {
-                        NotificationCenter.default.post(
-                            name: Notification.Name.automaticallySwitchDisplayChanged, object: nil)
-                    }
-                    .disabled(showOnAllDisplays)
+                .onChange(of: automaticallySwitchDisplay) {
+                    NotificationCenter.default.post(
+                        name: Notification.Name.automaticallySwitchDisplayChanged, object: nil
+                    )
+                }
+                .disabled(showOnAllDisplays)
             } header: {
                 Text("System features")
             }
@@ -182,7 +185,7 @@ struct GeneralSettings: View {
                 Picker(
                     selection: $notchHeightMode,
                     label:
-                        Text("Notch display height")
+                    Text("Notch display height")
                 ) {
                     Text("Match real notch size")
                         .tag(WindowHeightMode.matchRealNotchSize)
@@ -201,15 +204,17 @@ struct GeneralSettings: View {
                         notchHeight = 38
                     }
                     NotificationCenter.default.post(
-                        name: Notification.Name.notchHeightChanged, object: nil)
+                        name: Notification.Name.notchHeightChanged, object: nil
+                    )
                 }
                 if notchHeightMode == .custom {
-                    Slider(value: $notchHeight, in: 15...45, step: 1) {
+                    Slider(value: $notchHeight, in: 15 ... 45, step: 1) {
                         Text("Custom notch size - \(notchHeight, specifier: "%.0f")")
                     }
                     .onChange(of: notchHeight) {
                         NotificationCenter.default.post(
-                            name: Notification.Name.notchHeightChanged, object: nil)
+                            name: Notification.Name.notchHeightChanged, object: nil
+                        )
                     }
                 }
                 Picker("Non-notch display height", selection: $nonNotchHeightMode) {
@@ -230,15 +235,17 @@ struct GeneralSettings: View {
                         nonNotchHeight = 32
                     }
                     NotificationCenter.default.post(
-                        name: Notification.Name.notchHeightChanged, object: nil)
+                        name: Notification.Name.notchHeightChanged, object: nil
+                    )
                 }
                 if nonNotchHeightMode == .custom {
-                    Slider(value: $nonNotchHeight, in: 0...40, step: 1) {
+                    Slider(value: $nonNotchHeight, in: 0 ... 40, step: 1) {
                         Text("Custom notch size - \(nonNotchHeight, specifier: "%.0f")")
                     }
                     .onChange(of: nonNotchHeight) {
                         NotificationCenter.default.post(
-                            name: Notification.Name.notchHeightChanged, object: nil)
+                            name: Notification.Name.notchHeightChanged, object: nil
+                        )
                     }
                 }
             } header: {
@@ -269,14 +276,14 @@ struct GeneralSettings: View {
             Defaults.Toggle(key: .enableGestures) {
                 Text("Enable gestures")
             }
-                .disabled(!openNotchOnHover)
+            .disabled(!openNotchOnHover)
             if enableGestures {
                 Toggle("Media change with horizontal gestures", isOn: .constant(false))
                     .disabled(true)
                 Defaults.Toggle(key: .closeGestureEnabled) {
                     Text("Close gesture")
                 }
-                Slider(value: $gestureSensitivity, in: 100...300, step: 100) {
+                Slider(value: $gestureSensitivity, in: 100 ... 300, step: 100) {
                     HStack {
                         Text("Gesture sensitivity")
                         Spacer()
@@ -317,7 +324,7 @@ struct GeneralSettings: View {
             }
             Toggle("Remember last tab", isOn: $coordinator.openLastTabByDefault)
             if openNotchOnHover {
-                Slider(value: $minimumHoverDuration, in: 0...1, step: 0.1) {
+                Slider(value: $minimumHoverDuration, in: 0 ... 1, step: 0.1) {
                     HStack {
                         Text("Minimum hover duration")
                         Spacer()
@@ -327,7 +334,8 @@ struct GeneralSettings: View {
                 }
                 .onChange(of: minimumHoverDuration) {
                     NotificationCenter.default.post(
-                        name: Notification.Name.notchHeightChanged, object: nil)
+                        name: Notification.Name.notchHeightChanged, object: nil
+                    )
                 }
             }
         } header: {
@@ -364,7 +372,7 @@ struct Charge: View {
     }
 }
 
-//struct Downloads: View {
+// struct Downloads: View {
 //    @Default(.selectedDownloadIndicatorStyle) var selectedDownloadIndicatorStyle
 //    @Default(.selectedDownloadIconStyle) var selectedDownloadIconStyle
 //    var body: some View {
@@ -442,7 +450,7 @@ struct Charge: View {
 //        }
 //        .navigationTitle("Downloads")
 //    }
-//}
+// }
 
 struct HUD: View {
     @EnvironmentObject var vm: BoringViewModel
@@ -528,7 +536,7 @@ struct Media: View {
                             destination: URL(string: "https://github.com/th-ch/youtube-music")!
                         )
                         .font(.caption)
-                        .foregroundColor(.blue)  // Ensures it's visibly a link
+                        .foregroundColor(.blue) // Ensures it's visibly a link
                     }
                 } else {
                     Text(
@@ -560,7 +568,7 @@ struct Media: View {
                     }
                 }
                 HStack {
-                    Stepper(value: $waitInterval, in: 0...10, step: 1) {
+                    Stepper(value: $waitInterval, in: 0 ... 10, step: 1) {
                         HStack {
                             Text("Media inactivity timeout")
                             Spacer()
@@ -576,10 +584,10 @@ struct Media: View {
             Picker(
                 selection: $hideNotchOption,
                 label:
-                    HStack {
-                        Text("Hide BoringNotch Options")
-                        customBadge(text: "Beta")
-                    }
+                HStack {
+                    Text("Hide BoringNotch Options")
+                    customBadge(text: "Beta")
+                }
             ) {
                 Text("Always hide in fullscreen").tag(HideNotchOption.always)
                 Text("Hide only when NowPlaying app is in fullscreen").tag(
@@ -629,7 +637,7 @@ struct CalendarSettings: View {
                     Button("Open Calendar Settings") {
                         if let settingsURL = URL(
                             string:
-                                "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
+                            "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars"
                         ) {
                             NSWorkspace.shared.open(settingsURL)
                         }
@@ -643,7 +651,8 @@ struct CalendarSettings: View {
                                     set: { isSelected in
                                         Task {
                                             await calendarManager.setCalendarSelected(
-                                                calendar, isSelected: isSelected)
+                                                calendar, isSelected: isSelected
+                                            )
                                         }
                                     }
                                 )
@@ -664,7 +673,7 @@ struct CalendarSettings: View {
                     Button("Open Reminder Settings") {
                         if let settingsURL = URL(
                             string:
-                                "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders"
+                            "x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders"
                         ) {
                             NSWorkspace.shared.open(settingsURL)
                         }
@@ -678,7 +687,8 @@ struct CalendarSettings: View {
                                     set: { isSelected in
                                         Task {
                                             await calendarManager.setCalendarSelected(
-                                                calendar, isSelected: isSelected)
+                                                calendar, isSelected: isSelected
+                                            )
                                         }
                                     }
                                 )
@@ -789,13 +799,11 @@ struct About: View {
 }
 
 struct Shelf: View {
-    
     @Default(.shelfTapToOpen) var shelfTapToOpen: Bool
-    
+
     var body: some View {
         Form {
             Section {
-
                 Defaults.Toggle(key: .boringShelf) {
                     Text("Enable shelf")
                 }
@@ -818,7 +826,7 @@ struct Extensions: View {
     @State private var effectTrigger: Bool = false
     var body: some View {
         Form {
-            //warningBadge("We don't support extensions yet") // Uhhhh You do? <><><> Oori.S
+            // warningBadge("We don't support extensions yet") // Uhhhh You do? <><><> Oori.S
             Section {
                 List {
                     ForEach(extensionManager.installedExtensions.indices, id: \.self) { index in
@@ -839,11 +847,10 @@ struct Extensions: View {
                                         isExtensionRunning(item.bundleIdentifier)
                                             ? .green : item.status == .disabled ? .gray : .red
                                     )
-                                    .conditionalModifier(isExtensionRunning(item.bundleIdentifier))
-                                { view in
-                                    view
-                                        .shadow(color: .green, radius: 3)
-                                }
+                                    .conditionalModifier(isExtensionRunning(item.bundleIdentifier)) { view in
+                                        view
+                                            .shadow(color: .green, radius: 3)
+                                    }
                                 Text(
                                     isExtensionRunning(item.bundleIdentifier)
                                         ? "Running"
@@ -871,7 +878,8 @@ struct Extensions: View {
                                         {
                                             ws.openApplication(
                                                 at: appURL, configuration: .init(),
-                                                completionHandler: nil)
+                                                completionHandler: nil
+                                            )
                                         }
                                     }
                                     .keyboardShortcut("R", modifiers: .command)
@@ -903,8 +911,7 @@ struct Extensions: View {
                 }
                 .frame(minHeight: 120)
                 .actionBar {
-                    Button {
-                    } label: {
+                    Button {} label: {
                         HStack(spacing: 3) {
                             Image(systemName: "plus")
                             Text("Add manually")
@@ -1049,7 +1056,8 @@ struct Appearance: View {
                             LottieView(
                                 state: LUStateData(
                                     type: .loadedFrom(visualizer.url), speed: visualizer.speed,
-                                    loopMode: .loop)
+                                    loopMode: .loop
+                                )
                             )
                             .frame(width: 30, height: 30, alignment: .center)
                             Text(visualizer.name)
@@ -1067,7 +1075,7 @@ struct Appearance: View {
                         .background(
                             selectedListVisualizer != nil
                                 ? selectedListVisualizer == visualizer
-                                    ? Color.accentColor : Color.clear : Color.clear,
+                                ? Color.accentColor : Color.clear : Color.clear,
                             in: RoundedRectangle(cornerRadius: 5)
                         )
                         .contentShape(Rectangle())
@@ -1136,7 +1144,7 @@ struct Appearance: View {
                             Text("\(speed, specifier: "%.1f")s")
                                 .multilineTextAlignment(.trailing)
                                 .foregroundStyle(.secondary)
-                            Slider(value: $speed, in: 0...2, step: 0.1)
+                            Slider(value: $speed, in: 0 ... 2, step: 0.1)
                         }
                         .padding(.vertical)
                         HStack {
@@ -1185,7 +1193,7 @@ struct Appearance: View {
                 Defaults.Toggle(key: .showMirror) {
                     Text("Enable boring mirror")
                 }
-                    .disabled(!checkVideoInput())
+                .disabled(!checkVideoInput())
                 Picker("Mirror shape", selection: $mirrorShape) {
                     Text("Circle")
                         .tag(MirrorShapeEnum.circle)
@@ -1288,7 +1296,8 @@ func proFeatureBadge() -> some View {
         .padding(.horizontal, 6)
         .background(
             RoundedRectangle(cornerRadius: 4).stroke(
-                Color(red: 0.545, green: 0.196, blue: 0.98), lineWidth: 1))
+                Color(red: 0.545, green: 0.196, blue: 0.98), lineWidth: 1
+            ))
 }
 
 func comingSoonTag() -> some View {

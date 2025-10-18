@@ -22,7 +22,8 @@ struct DynamicNotchApp: App {
 
     init() {
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+            startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil
+        )
 
         // Initialize the settings window controller with the updater controller
         SettingsWindowController.shared.setUpdaterController(updaterController)
@@ -41,9 +42,7 @@ struct DynamicNotchApp: App {
 
                 let workspace = NSWorkspace.shared
 
-                if let appURL = workspace.urlForApplication(withBundleIdentifier: bundleIdentifier)
-                {
-
+                if let appURL = workspace.urlForApplication(withBundleIdentifier: bundleIdentifier) {
                     let configuration = NSWorkspace.OpenConfiguration()
                     configuration.createsNewApplicationInstance = true
 
@@ -73,11 +72,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var previousScreens: [NSScreen]?
     private var onboardingWindowController: NSWindowController?
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+    func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool {
         return false
     }
 
-    func applicationWillTerminate(_ notification: Notification) {
+    func applicationWillTerminate(_: Notification) {
         NotificationCenter.default.removeObserver(self)
         MusicManager.shared.destroy()
         cleanupWindows()
@@ -111,12 +110,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func createBoringNotchWindow(for screen: NSScreen, with viewModel: BoringViewModel)
+    private func createBoringNotchWindow(for _: NSScreen, with viewModel: BoringViewModel)
         -> NSWindow
     {
         let window = BoringNotchWindow(
             contentRect: NSRect(
-                x: 0, y: 0, width: openNotchSize.width, height: openNotchSize.height),
+                x: 0, y: 0, width: openNotchSize.width, height: openNotchSize.height
+            ),
             styleMask: [.borderless, .nonactivatingPanel, .utilityWindow, .hudWindow],
             backing: .buffered,
             defer: false
@@ -132,8 +132,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         return window
     }
 
-    private func positionWindow(_ window: NSWindow, on screen: NSScreen, changeAlpha: Bool = false)
-    {
+    private func positionWindow(_ window: NSWindow, on screen: NSScreen, changeAlpha: Bool = false) {
         if changeAlpha {
             window.alphaValue = 0
         }
@@ -150,8 +149,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-
+    func applicationDidFinishLaunching(_: Notification) {
         coordinator.setupWorkersNotificationObservers()
 
         NotificationCenter.default.addObserver(
@@ -190,7 +188,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             if !Defaults[.showOnAllDisplays] {
                 let viewModel = self.vm
                 let window = self.createBoringNotchWindow(
-                    for: NSScreen.main ?? NSScreen.screens.first!, with: viewModel)
+                    for: NSScreen.main ?? NSScreen.screens.first!, with: viewModel
+                )
                 self.window = window
                 self.adjustWindowPosition(changeAlpha: true)
             } else {
@@ -200,10 +199,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(onScreenLocked(_:)),
-            name: NSNotification.Name(rawValue: "com.apple.screenIsLocked"), object: nil)
+            name: NSNotification.Name(rawValue: "com.apple.screenIsLocked"), object: nil
+        )
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(onScreenUnlocked(_:)),
-            name: NSNotification.Name(rawValue: "com.apple.screenIsUnlocked"), object: nil)
+            name: NSNotification.Name(rawValue: "com.apple.screenIsUnlocked"), object: nil
+        )
 
         KeyboardShortcuts.onKeyDown(for: .toggleSneakPeek) { [weak self] in
             guard let self = self else { return }
@@ -256,9 +257,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         if !Defaults[.showOnAllDisplays] {
-            let viewModel = self.vm
+            let viewModel = vm
             let window = createBoringNotchWindow(
-                for: NSScreen.main ?? NSScreen.screens.first!, with: viewModel)
+                for: NSScreen.main ?? NSScreen.screens.first!, with: viewModel
+            )
             self.window = window
             adjustWindowPosition(changeAlpha: true)
         } else {
@@ -270,8 +272,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self.showOnboardingWindow()
             }
             playWelcomeSound()
-        } else if MusicManager.shared.isNowPlayingDeprecated
-            && Defaults[.mediaController] == .nowPlaying
+        } else if MusicManager.shared.isNowPlayingDeprecated,
+                  Defaults[.mediaController] == .nowPlaying
         {
             DispatchQueue.main.async {
                 self.showOnboardingWindow(step: .musicPermission)
@@ -302,9 +304,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let screensChanged =
             currentScreens.count != previousScreens?.count
-            || Set(currentScreens.map { $0.localizedName })
+                || Set(currentScreens.map { $0.localizedName })
                 != Set(previousScreens?.map { $0.localizedName } ?? [])
-            || Set(currentScreens.map { $0.frame }) != Set(previousScreens?.map { $0.frame } ?? [])
+                || Set(currentScreens.map { $0.frame }) != Set(previousScreens?.map { $0.frame } ?? [])
 
         previousScreens = currentScreens
 
@@ -381,7 +383,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    @objc func togglePopover(_ sender: Any?) {
+    @objc func togglePopover(_: Any?) {
         if window?.isVisible == true {
             window?.orderOut(nil)
         } else {

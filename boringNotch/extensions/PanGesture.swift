@@ -20,17 +20,16 @@ enum PanDirection {
 
 extension View {
     func panGesture(direction: PanDirection, threshold: CGFloat = 4, action: @escaping (CGFloat, NSEvent.Phase) -> Void) -> some View {
-        self
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        let s = direction.signed(from: value.translation)
-                        guard s > 0, s.magnitude >= threshold else { return }
-                        action(s.magnitude, .changed)
-                    }
-                    .onEnded { _ in action(0, .ended) }
-            )
-            .background(ScrollMonitor(direction: direction, threshold: threshold, action: action))
+        gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    let s = direction.signed(from: value.translation)
+                    guard s > 0, s.magnitude >= threshold else { return }
+                    action(s.magnitude, .changed)
+                }
+                .onEnded { _ in action(0, .ended) }
+        )
+        .background(ScrollMonitor(direction: direction, threshold: threshold, action: action))
     }
 }
 
@@ -44,11 +43,12 @@ private struct ScrollMonitor: NSViewRepresentable {
         context.coordinator.installMonitor(on: view)
         return view
     }
-    func updateNSView(_ nsView: NSView, context: Context) {}
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) { coordinator.removeMonitor() }
 
-    func makeCoordinator() -> Coordinator { 
-        Coordinator(direction: direction, threshold: threshold, action: action) 
+    func updateNSView(_: NSView, context _: Context) {}
+    static func dismantleNSView(_: NSView, coordinator: Coordinator) { coordinator.removeMonitor() }
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(direction: direction, threshold: threshold, action: action)
     }
 
     @MainActor final class Coordinator: NSObject {
@@ -100,7 +100,7 @@ private struct ScrollMonitor: NSViewRepresentable {
             guard s.magnitude > noiseThreshold else { return }
             accumulated = s > 0 ? accumulated + s : 0
 
-            if !active && accumulated >= threshold {
+            if !active, accumulated >= threshold {
                 active = true
                 action(accumulated.magnitude, .began)
             } else if active {

@@ -8,25 +8,27 @@
 import Foundation
 
 // MARK: - HTTP Client
+
 final class YouTubeMusicHTTPClient: ObservableObject {
     private let session: URLSession
     private let baseURL: String
     private static let decoder = JSONDecoder()
     private static let encoder = JSONEncoder()
-    
+
     init(baseURL: String) {
         self.baseURL = baseURL
-        
+
         let config = URLSessionConfiguration.default
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
         config.timeoutIntervalForRequest = 5
         config.timeoutIntervalForResource = 10
-        
-        self.session = URLSession(configuration: config)
+
+        session = URLSession(configuration: config)
     }
-    
+
     // MARK: - Authentication
+
     func authenticate() async throws -> String {
         guard let url = URL(string: "\(baseURL)/auth/boringNotch") else {
             throw YouTubeMusicError.invalidURL
@@ -41,8 +43,9 @@ final class YouTubeMusicHTTPClient: ObservableObject {
         let authResponse: AuthResponse = try Self.decoder.decode(AuthResponse.self, from: data)
         return authResponse.accessToken
     }
-    
+
     // MARK: - Playback Info
+
     func getPlaybackInfo(token: String) async throws -> PlaybackResponse {
         let data = try await sendCommand(
             endpoint: "/song",
@@ -51,8 +54,9 @@ final class YouTubeMusicHTTPClient: ObservableObject {
         )
         return try Self.decoder.decode(PlaybackResponse.self, from: data)
     }
-    
+
     // MARK: - Commands
+
     func sendCommand(
         endpoint: String,
         method: String = "POST",
@@ -65,14 +69,15 @@ final class YouTubeMusicHTTPClient: ObservableObject {
             body: body,
             token: token
         )
-        
+
         let (data, response) = try await session.data(for: request)
         try validateResponse(response)
-        
+
         return data
     }
-    
+
     // MARK: - Private Helpers
+
     private func createAuthenticatedRequest(
         endpoint: String,
         method: String,
@@ -82,26 +87,26 @@ final class YouTubeMusicHTTPClient: ObservableObject {
         guard let url = URL(string: "\(baseURL)\(endpoint)") else {
             throw YouTubeMusicError.invalidURL
         }
-        
+
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
+
         if let body = body {
             request.httpBody = try Self.encoder.encode(body)
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-        
+
         return request
     }
-    
+
     private func validateResponse(_ response: URLResponse) throws {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw YouTubeMusicError.invalidResponse
         }
-        
+
         switch httpResponse.statusCode {
-        case 200..<300:
+        case 200 ..< 300:
             break
         case 401, 403:
             throw YouTubeMusicError.authenticationRequired
@@ -112,14 +117,15 @@ final class YouTubeMusicHTTPClient: ObservableObject {
 }
 
 // MARK: - WebSocket Client
+
 actor YouTubeMusicWebSocketClient {
     private var task: URLSessionWebSocketTask?
     private let session: URLSession
     private let onMessage: @Sendable (Data) async -> Void
     private let onDisconnect: @Sendable () async -> Void
-    
+
     var isConnected: Bool { task != nil }
-    
+
     init(
         onMessage: @escaping @Sendable (Data) async -> Void,
         onDisconnect: @escaping @Sendable () async -> Void,
@@ -129,42 +135,42 @@ actor YouTubeMusicWebSocketClient {
         self.onDisconnect = onDisconnect
         self.session = session
     }
-    
+
     func connect(to url: URL, with token: String) async throws {
         await disconnect()
-        
+
         var request = URLRequest(url: url)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        
+
         let newTask = session.webSocketTask(with: request)
         task = newTask
         newTask.resume()
-        
+
         Task { await listenForMessages() }
     }
-    
+
     func disconnect() async {
         task?.cancel(with: .goingAway, reason: nil)
         task = nil
     }
-    
+
     private func listenForMessages() async {
         guard let currentTask = task else { return }
-        
-        while !Task.isCancelled && task != nil {
+
+        while !Task.isCancelled, task != nil {
             do {
                 let message = try await currentTask.receive()
-                
+
                 let data: Data
                 switch message {
-                case .data(let d):
+                case let .data(d):
                     data = d
-                case .string(let s):
+                case let .string(s):
                     data = s.data(using: .utf8) ?? Data()
                 @unknown default:
                     continue
                 }
-                
+
                 await onMessage(data)
             } catch {
                 break
@@ -176,7 +182,8 @@ actor YouTubeMusicWebSocketClient {
 }
 
 // MARK: - WebSocket URL Helper
-struct WebSocketURLBuilder {
+
+enum WebSocketURLBuilder {
     static func buildURL(from baseURL: String) -> URL? {
         guard var components = URLComponents(string: baseURL) else { return nil }
 
@@ -195,6 +202,7 @@ struct WebSocketURLBuilder {
 }
 
 // MARK: - Errors
+
 enum YouTubeMusicError: Error, LocalizedError, Sendable {
     case invalidURL
     case invalidResponse
@@ -203,14 +211,14 @@ enum YouTubeMusicError: Error, LocalizedError, Sendable {
     case webSocketNotConnected
     case encodingFailed
     case decodingFailed
-    
+
     var errorDescription: String? {
         switch self {
         case .invalidURL:
             return "Invalid URL"
         case .invalidResponse:
             return "Invalid response"
-        case .httpError(let code):
+        case let .httpError(code):
             return "HTTP error: \(code)"
         case .authenticationRequired:
             return "Authentication required"
